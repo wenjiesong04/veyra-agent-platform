@@ -148,8 +148,9 @@ Run `npm --prefix web run dev:community` and open
 documentation are available before signing in. This website process is
 optional for Desktop sign-in.
 
-Set the Community website address when building Desktop to enable the
-external Community link. The browser handles sign-in and publishing.
+Desktop opens the hosted Community at `https://veyra.wenjies.ink` by default.
+Set `VITE_COMMUNITY_SITE_URL` before starting or building Desktop to override
+that address. The browser handles sign-in and publishing.
 [Community and Desktop guide](docs/COMMUNITY_WEBSITE.md)
 
 ## Build and validate

@@ -851,13 +851,13 @@ describe("desktop Project workspace", () => {
   });
 
   it("opens Community in the browser without leaving the current Desktop workspace", async () => {
-    vi.stubEnv("VITE_COMMUNITY_SITE_URL", "https://community.example/");
+    vi.stubEnv("VITE_COMMUNITY_SITE_URL", "");
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const user = userEvent.setup();
     await renderApp(apiFor());
     const currentRoute = window.location.hash;
     await user.click(screen.getByRole("link", { name: "Community" }));
-    expect(open).toHaveBeenCalledWith("https://community.example/?lang=en#/community", "_blank", "noopener,noreferrer");
+    expect(open).toHaveBeenCalledWith("https://veyra.wenjies.ink/?lang=en#/community", "_blank", "noopener,noreferrer");
     expect(window.location.hash).toBe(currentRoute);
     expect(screen.queryByRole("heading", { name: "Community is on the web" })).not.toBeInTheDocument();
   });

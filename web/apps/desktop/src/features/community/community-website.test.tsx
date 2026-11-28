@@ -26,14 +26,14 @@ function renderBoundary() {
 }
 
 describe("Desktop Community website boundary", () => {
-  it("uses loopback only as a development default and requires a production configuration", () => {
-    expect(resolveCommunityWebsite(undefined, true)).toEqual({ status: "ready", baseUrl: "http://127.0.0.1:5174/" });
-    expect(resolveCommunityWebsite(undefined, false)).toEqual({ status: "missing" });
-    expect(resolveCommunityWebsite(" ", false)).toEqual({ status: "missing" });
+  it("defaults to the public Veyra website when no URL is configured", () => {
+    expect(resolveCommunityWebsite(undefined)).toEqual({ status: "ready", baseUrl: "https://veyra.wenjies.ink/" });
+    expect(resolveCommunityWebsite("")).toEqual({ status: "ready", baseUrl: "https://veyra.wenjies.ink/" });
+    expect(resolveCommunityWebsite(" ")).toEqual({ status: "ready", baseUrl: "https://veyra.wenjies.ink/" });
   });
 
   it.each(["javascript:alert(1)", "file:///tmp/community", "veyra://desktop", "mailto:user@example.com", "/community", "https://user:password@community.example", "https://community.example/?token=private", "https://community.example/#/community"])("rejects unsafe or non-base website configuration %s", (url) => {
-    expect(resolveCommunityWebsite(url, true)).toEqual({ status: "invalid" });
+    expect(resolveCommunityWebsite(url)).toEqual({ status: "invalid" });
   });
 
   it.each([
@@ -53,15 +53,15 @@ describe("Desktop Community website boundary", () => {
     expect(screen.getByText("Current workspace")).toBeInTheDocument();
   });
 
-  it("shows a copyable setup example when a production build has no website URL", async () => {
+  it("shows a copyable setup example when a production website URL is invalid", async () => {
     vi.stubEnv("DEV", false);
-    vi.stubEnv("VITE_COMMUNITY_SITE_URL", "");
+    vi.stubEnv("VITE_COMMUNITY_SITE_URL", "not-a-website-url");
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     renderBoundary();
     fireEvent.click(screen.getByRole("link", { name: "Community" }));
-    expect(screen.getByRole("heading", { name: "Community website not configured" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Invalid Community website configuration" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Copy configuration example" })).toHaveValue(COMMUNITY_SITE_SETUP);
     expect(screen.getByRole("button", { name: "Copy configuration example" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Copy configuration example" }));

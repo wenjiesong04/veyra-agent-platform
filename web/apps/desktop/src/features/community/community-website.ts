@@ -1,14 +1,14 @@
 import { parseDesktopRoute, type DesktopRouteLocation } from "@veyra/api-contracts";
 
 export const COMMUNITY_SITE_ENV = "VITE_COMMUNITY_SITE_URL";
-export const COMMUNITY_SITE_SETUP = `${COMMUNITY_SITE_ENV}=https://your-community.example`;
+export const COMMUNITY_SITE_DEFAULT = "https://veyra.wenjies.ink";
+export const COMMUNITY_SITE_SETUP = `${COMMUNITY_SITE_ENV}=${COMMUNITY_SITE_DEFAULT}`;
 export type CommunityWebsiteConfig = { status: "ready"; baseUrl: string } | { status: "missing" | "invalid" };
 
-export function resolveCommunityWebsite(value: string | undefined, development: boolean): CommunityWebsiteConfig {
+export function resolveCommunityWebsite(value: string | undefined): CommunityWebsiteConfig {
   const configured = value?.trim();
-  if (!configured && !development) return { status: "missing" };
   try {
-    const url = new URL(configured || "http://127.0.0.1:5174");
+    const url = new URL(configured || COMMUNITY_SITE_DEFAULT);
     if (!["http:", "https:"].includes(url.protocol) || !url.hostname || url.username || url.password || url.search || url.hash) return { status: "invalid" };
     return { status: "ready", baseUrl: url.href };
   } catch {
@@ -17,7 +17,7 @@ export function resolveCommunityWebsite(value: string | undefined, development: 
 }
 
 export function communityWebsiteConfig(): CommunityWebsiteConfig {
-  return resolveCommunityWebsite(import.meta.env.VITE_COMMUNITY_SITE_URL, import.meta.env.DEV);
+  return resolveCommunityWebsite(import.meta.env.VITE_COMMUNITY_SITE_URL);
 }
 
 export function isCommunityWebsiteRoute(hash: string): boolean {
